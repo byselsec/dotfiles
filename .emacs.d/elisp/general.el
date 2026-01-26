@@ -30,14 +30,21 @@
 (add-hook 'kill-emacs-query-functions
           'custom-prompt-customize-unsaved-options)
 
-;; enable ido
+;; ido
 (ido-mode)
+;(ido-everywhere)
+;(ido-ubiquitous-mode)
 
 ;; learn existing keymaps faster
 (which-key-mode)
 
 ;(global-auto-revert-mode)
 ;(setopt global-auto-revert-non-file-buffers t)
-(add-hook 'Buffer-menu-mode-hook 'auto-revert-mode)
+;(add-hook 'Buffer-menu-mode-hook 'auto-revert-mode)
+
+;; spell-checking in text buffers
+(add-hook 'text-mode-hook 'flyspell-mode)
+
+;(ignore-errors (load-theme 'doom-tokyo-night t))
 
 (provide 'rc/general)

@@ -2,6 +2,11 @@
 ;; C-mode customizations
 ;;
 
+;; customizing cpreproc indentation
+(require 'ppindent)
+
+
+
 (setq c-default-style
 	  '((java-mode . "java")
 		(python-mode . "python")
@@ -17,6 +22,8 @@
 			(define-key c-mode-map "\C-ci" 'c-include-header)))
 (add-hook 'c-mode-hook 'electric-pair-local-mode)
 
+
+
 (defun get-include-guard ()
   "Return a string suitable for use in a C/C++ include guard"
   (let* ((fname (buffer-file-name (current-buffer)))
@@ -25,6 +32,8 @@
                                                    "_"
                                                    fbasename)))
     (concat (upcase inc-guard-base) "_")))
+
+
 
 (defun insert-include-guard()
   "Inserts include guard in current buffer"
@@ -41,6 +50,8 @@
         (previous-line 3)
         (set-buffer-modified-p nil)))))
 
+
+
 ;; Add automatically header guards in new header files.
 (add-hook 'find-file-not-found-functions
           '(lambda ()
@@ -55,6 +66,8 @@
                    (newline)
                    (previous-line 3)
                    (set-buffer-modified-p nil))))))
+
+
 
 (defun c-include-header-near-regexp (header regexp type where)
   "Tries to insert HEADER before or after REGEXP starting from the beginning of the buffer. Possible values for WHERE: 'before or 'after.
@@ -76,6 +89,8 @@ Returns t if successfull, nil otherwise."
 	(forward-line -1)
 	(insert "#include " hs header he)
 	t))))
+
+
 
 (defun c-include-header (header &optional arg)
   "Inserts a C preprocessor 'include' directive to include HEADER file. If ARG is

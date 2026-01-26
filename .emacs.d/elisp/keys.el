@@ -38,11 +38,28 @@ with the system is currently on."
   "e" #'rc/clip-shared-enable
   "d" #'rc/clip-shared-disable
   "t" #'rc/clip-shared-toggle
-  "y" #'clipboard-yank)
+  "y" #'clipboard-yank
+  "c" #'compile
+  "r" #'recompile)
 
 (keymap-global-set "C-c c" #'ctl-c-c-prefix)
 
 (setq-default select-enable-clipboard nil)
+
+
+
+;; Create a term buffer in other window
+;; first form creates a keyboard macro variable
+;; and the second actually makes a use of it
+(fset 'term-other-window (kbd "C-x 4 4 M-x term"))
+
+(defvar-keymap ctl-c-t-map
+  :doc "Prefix key for `C-c t'"
+  :prefix 'ctl-c-t-prefix
+  "t" #'term
+  "o" #'term-other-window)
+(keymap-global-set "C-c t" #'ctl-c-t-prefix)
+
 
 
 
@@ -57,7 +74,8 @@ with the system is currently on."
   "l" #'apropos-local-variable
   "L" #'apropos-local-value
   "V" #'apropos-value
-  "f" #'apropos-function)
+  "f" #'apropos-function
+  "r" #'align-regexp)
 
 (keymap-global-set "C-c a" 'ctl-c-a-prefix)
 
@@ -72,7 +90,8 @@ with the system is currently on."
   "v" #'view-file
   "l" #'make-symbolic-link
   "d" #'delete-file
-  "c" #'copy-file)
+  "c" #'copy-file
+  "b" #'hexl-find-file)
 
 (keymap-global-set "C-c f" 'ctl-c-f-prefix)
 
@@ -95,22 +114,22 @@ with the system is currently on."
 
 
 
-(defvar-keymap ctl-d-map
+(defvar-keymap ctl-c-d-map
   :doc "Prefix key for `C-c d'"
-  :prefix 'ctl-d-prefix
-  "C-d" #'dired
+  :prefix 'ctl-c-d-prefix
+  "C-d" #'delete-directory
   "m" #'make-directory
-  "d" #'delete-directory
+  "d" #'dired
   "l" #'list-directory
   "c" #'copy-directory)
 
-(keymap-global-set "C-c d" 'ctl-d-prefix)
+(keymap-global-set "C-c d" 'ctl-c-d-prefix)
 
 
 
-(defvar-keymap ctl-b-map
+(defvar-keymap ctl-c-b-map
   :doc "Prefix key for `C-c b'"
-  :prefix 'ctl-b-prefix
+  :prefix 'ctl-c-b-prefix
   "v" #'view-buffer
   "V" #'view-mode
   "r" #'rename-buffer
@@ -118,30 +137,55 @@ with the system is currently on."
   "u" #'rename-uniquely
   "l" #'buffer-menu
   "i" #'insert-buffer
-  "a" #'append-to-buffer)
+  "a" #'append-to-buffer
+  "b" #'hexl-mode
+  "g" #'revert-buffer-quick)
 
-(keymap-global-set "C-c b" 'ctl-b-prefix)
+(keymap-global-set "C-c b" 'ctl-c-b-prefix)
 
 
-
-(defvar-keymap ctl-o-map
-  :doc "Prefix key for `C-c o"
-  :prefix 'ctl-o-prefix
+(fset 'rc/keys--org-html-header "#+HTML_HEAD: <link rel=\"stylesheet\" type=\"text/css\" href=\"https://gongzhitaao.org/orgcss/org.css\"/>")
+(defvar-keymap ctl-c-o-map
+  :doc "Prefix key for `C-c o'"
+  :prefix 'ctl-c-o-prefix
   "a" #'org-agenda
   "c" #'org-capture
-  "l" #'org-store-link)
+  "l" #'org-store-link
+  "H" #'rc/keys--org-html-header)
 
-(keymap-global-set "C-c o" 'ctl-o-prefix)
+(keymap-global-set "C-c o" 'ctl-c-o-prefix)
 
 
-;; Create terminal window
-(keymap-global-set "C-c $" #'term)
 
-;; Create a term buffer in other window
-;; first form creates a keyboard macro variable
-;; and the second actually makes a use of it
-(fset 'term-other-window (kbd "C-x 4 4 C-c $"))
-(keymap-global-set "C-c 4 $" #'term-other-window)
+(defvar-keymap ctl-c-p-map
+  :doc "Prefix key for `C-c p'"
+  :prefix 'ctl-c-p-prefix
+  "l" #'list-packages
+  "d" #'describe-package
+  "f" #'finder-by-keyword
+  "i" #'package-install
+  "u" #'package-delete
+  "r" #'package-reinstall
+  "R" #'package-refresh-contents
+  "c" #'package-recompile
+  "C" #'package-recompile-all)
+
+(keymap-global-set "C-c p" #'ctl-c-p-prefix)
+
+
+(defvar-keymap ctl-c-i-map
+  :doc "Prefix key for `C-c i'"
+  :prefix 'ctl-c-i-prefix
+  "i" #'ispell
+  "w" #'ispell-word
+  "b" #'ispell-buffer
+  "r" #'ispell-region
+  "m" #'ispell-message
+  "c" #'ispell-comments-and-strings)
+
+(keymap-global-set "C-c i" #'ctl-c-i-prefix)
+
+
 
 ;; Shortdoc shortcut
 (keymap-global-set "C-c s" #'shortdoc)
@@ -161,7 +205,14 @@ with the system is currently on."
 ;; same as C-M-%
 (keymap-global-set "M-s R" 'query-replace-regexp)
 
+(keymap-global-set "M-s g" 'rgrep)
+
+(keymap-global-set "M-s G" 'grep)
+
+(keymap-global-set "M-s l" 'lgrep)
+
 (keymap-global-set "C-x u" 'undo-only)
 
+(keymap-global-set "C-h M" 'man)
 
 (provide 'rc/keys)

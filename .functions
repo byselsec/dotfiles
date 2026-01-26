@@ -2,10 +2,81 @@
 
 # This file contains some useful functions
 
+
+
+# File operations
+
+file_swap() {
+    local TMPFILE=/tmp/tmpf.$$
+    mv "$1" "$TMPFILE" && mv "$2" "$1" && mv "$TMPFILE" "$2"
+}
+
+file_rms() {
+    if [ $# -lt 1 ]; then
+		printf "Shred & rm file\nUsage: rms <file>...\n"
+    else
+		shred -zfn3 "$@" && rm -f "$@" ||
+				echo "Failed to rms provided file(s)." >&2
+    fi
+}
+
+
+
+# Binary operations
+
+# Create hex version of the argument
+# ab -> 6162
+bin_hex() {
+	echo -n "$1" | xxd -p | tr -d '\n'
+}
+
+# 6162 -> ab
+bin_unhex() {
+	echo -n "$1" | xxd -p -r
+}
+
+# Prepend the "\x" string to each pair of hex characters in the argument
+# ffee -> \xff\xee
+bin_eschex() {
+    echo -n "$1" | sed -e 's/../\\x&/g'
+}
+
+# Does the opposite of `bin_eschex'
+# \xff\xee -> ffee
+bin_uneschex() {
+	# there's no backslash or `x' character
+	# in a valid hex string
+	echo -n "$1" | tr -d '\x'
+}
+
+# Converts byte order of the argument
+# ffee -> \xff\xee
+bin_revhex() {
+    printf "$1" | fold -w2 | tac | tr -d "\n"
+}
+
+# Reverse and escape hex string
+# ffee -> \xee\xff
+bin_escrevhex() {
+	bin_eschex $(bin_revhex)
+}
+
+# Takes object file and function name, and returns disassembled instructions
+# bin_grepfunc obj.o foo -> disassembly of foo in obj.o file
+bin_grepfunc() {
+	objdump --disassemble="$1" -Mintel
+		# sed -r -n "/^[0-9a-fA-F]+[[:space:]]<$2>:/,/^\$/p" |
+		# head -n -1
+}
+
+
+
+# Miscellaneous
+
 # complete detaching a process from
 # a tty
 noterm() {
-    nohup "$@"  </dev/null &>/dev/null &
+    nohup "$@" &>/dev/null <&1 &
     disown %nohup
 }
 
@@ -15,52 +86,11 @@ mkcd() {
     cd "$1"
 }
 
-# transforms a sequance of hex represantations of some ascii chars
-# to such escaped sequance
-seqesc() {
-    echo -n $1 | sed -e 's/../\\x&/g' 
-}
-
-# useful to convert big endian hex to little endian hex
-seqx() {
-    seqesc $(printf $1 | fold -w2 | tac | tr -d "\n")
-}
-
 # SYNOPSIS
 #   manopt command opt
 #
-# DESCRIPTION
-#   Returns the portion of COMMAND's man page describing option OPT.
-#   Note: Result is plain text - formatting is lost.
-#
-#   OPT may be a short option (e.g., -F) or long option (e.g., --fixed-strings);
-#   specifying the preceding '-' or '--' is OPTIONAL - UNLESS with long option
-#   names preceded only by *1* '-', such as the actions for the `find` command.
-#
-#   Matching is exact by default; to turn on prefix matching for long options,
-#   quote the prefix and append '.*', e.g.: `manopt find '-exec.*'` finds
-#   both '-exec' and 'execdir'.
-#
-# EXAMPLES
-#   manopt ls l           # same as: manopt ls -l
-#   manopt sort reverse   # same as: manopt sort --reverse
-#   manopt find -print    # MUST prefix with '-' here.
-#   manopt find '-exec.*' # find options *starting* with '-exec'
 manopt() {
   local cmd=$1 opt=$2
   [[ $opt == -* ]] || { (( ${#opt} == 1 )) && opt="-$opt" || opt="--$opt"; }
   man "$cmd" | col -b | awk -v opt="$opt" -v RS= '$0 ~ "(^|,)[[:blank:]]+" opt "([[:punct:][:space:]]|$)"'
-}
-
-swap() {
-    local TMPFILE=tmp.$$
-    mv "$1" $TMPFILE && mv "$2" "$1" && mv $TMPFILE "$2"
-}
-
-rms() {
-    if [ $# -lt 1 ]; then
-	printf "Shred & rm file\nUsage: rms <file>...\n"
-    else
-	shred -zfn3 "$@" && rm -f "$@"
-    fi
 }

@@ -11,8 +11,9 @@
 			 ([?\M-p] . [?\C-u ?2 ?\M-v])))
 (rc/keys-mode 1)
 
-;; Disable rc/keys minor mode while in minibuffer
+;; Disable rc/keys minor mode while in some buffers
 (add-hook 'minibuffer-setup-hook (lambda () (rc/keys-mode 0)))
+(add-hook 'compilation-mode-hook (lambda () (rc/keys-mode 0)))
 
 
 
@@ -29,8 +30,10 @@
 (set-register ?\C-a '(file . "~/.bash_aliases"))
 
 
+
 ;; move lines(or region) up or down
 (move-text-default-bindings)
+
 
 
 ;; facilities for moving conviniently between windows

@@ -41,3 +41,5 @@ alias ssh='TERM=xterm ssh'
 alias sgpt=~/.local/share/pythonvirt/chatgpt/bin/sgpt
 
 command -v systemctl &>/dev/null && alias sctl=systemctl
+
+alias podump="objdump --disassembler-color=on -Mintel"
