@@ -205,11 +205,13 @@ with the system is currently on."
 ;; same as C-M-%
 (keymap-global-set "M-s R" 'query-replace-regexp)
 
-(keymap-global-set "M-s g" 'rgrep)
+(keymap-global-set "M-s g" 'lgrep)
 
-(keymap-global-set "M-s G" 'grep)
+(keymap-global-set "M-s G" 'rgrep)
 
-(keymap-global-set "M-s l" 'lgrep)
+(keymap-global-set "M-s l" 'vc-log-search)
+
+(keymap-global-set "M-s v" 'vc-log-search)
 
 (keymap-global-set "C-x u" 'undo-only)
 
