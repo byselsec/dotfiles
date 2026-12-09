@@ -45,6 +45,6 @@
 ;; spell-checking in text buffers
 (add-hook 'text-mode-hook 'flyspell-mode)
 
-;(ignore-errors (load-theme 'doom-tokyo-night t))
+(ignore-errors (load-theme 'doom-tokyo-night t))
 
 (provide 'rc/general)
